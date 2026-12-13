@@ -13,6 +13,7 @@ settings:
   mode: {type: select, label: "定位方式", options: "any:任意字母后|before:片段前|after:片段后", default: "before"}
   scope: {type: select, label: "处理范围", options: "matched:仅命中字母|all:全部字母", default: "matched"}
   hook: {type: bool, label: "启用普通窗口按键钩子", default: false, hint: "在普通窗口接管修饰键加字母；默认关闭，切换后立即生效"}
+  elevated: {type: bool, label: "捕获高权限热键", default: false, hint: "勾选时请求管理员授权，用于压制管理员级热键；取消即退出助手"}
 files:
-  README.md: 2e4a5cdc8082c43944841e2e5b59a86b3e8e43b5cd5268a22930438e32372e39
-  hook.lua: e3968470570bdccedaba92ec1b729fd9bfcb639dfadc792d9f757d0620c1f173
+  README.md: bd20e54770417a64d1bc6434e6968d471f940b42a59ab835e85f7b39d5b6b527
+  hook.lua: 619e5d830a82403dd60048a9390c0239d422179962ddcaa5bda34316e2259a31

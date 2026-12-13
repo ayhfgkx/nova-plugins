@@ -17,8 +17,9 @@ local function config()
     local modifiers = { ctrl = 4, alt = 8 }
     if not modifiers[modifier] or (mode ~= "any" and mode ~= "before" and mode ~= "after")
         or (scope ~= "matched" and scope ~= "all") then return nil end
+    -- 高权限接管需要用户显式勾选并授权；未勾选时宿主不会启动助手。
     return { modifier = modifiers[modifier], mode = mode, scope = scope,
-        hook = settings.hook == true }
+        hook = settings.hook == true, elevated = settings.elevated == true }
 end
 
 local function navigation(ctx)

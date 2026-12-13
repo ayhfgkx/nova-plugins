@@ -74,7 +74,7 @@ return {
             hook = options.hook })
         nova.capture_keys(ctx, {
             modifier = options.modifier, scope = options.scope == "all" and 1 or 0,
-            mask = mask, hook = options.hook,
+            mask = mask, hook = options.hook, elevated = options.elevated,
         })
         return nil
     end,

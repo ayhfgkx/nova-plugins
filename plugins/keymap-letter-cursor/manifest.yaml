@@ -15,4 +15,4 @@ settings:
   hook: {type: select, label: "按键钩子权限", options: "off:禁用|normal:普通权限|elevated:高级权限", default: "off", hint: "普通权限压同级别热键；高级权限会请求管理员授权，用于压制管理员级热键"}
 files:
   README.md: 61c7459d75a0367def1cef54ff5003f00b10eeb66b65ae61761f77a979b56f41
-  hook.lua: 0ac7b9561adcf567531d9566833b202a4fd8e5470fa74473b52c7af66c54ec58
+  hook.lua: d8e0d57de3a326ebcb44e58020387e3fd80418ab24eb460e6ae7cb02908d0004

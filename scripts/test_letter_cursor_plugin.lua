@@ -62,7 +62,7 @@ for _, case in ipairs({ {mode = "any", position = 5}, {mode = "before", position
     eq(captures[1].options.modifier, 4, "default ctrl")
     eq(captures[1].options.scope, 0, "default matched")
     eq(captures[1].options.hook, false, "default hook")
-    eq(captures[1].options.elevated, false, "elevated disabled")
+    eq(captures[1].options.elevated, nil, "elevated is never requested")
     eq(plugin.on_key(key("a"), ctx), true, case.mode .. " handled")
     eq(moves[1].position, case.position, case.mode .. " raw target")
     eq(moves[1].before, case.mode == "before", case.mode .. " affinity")
@@ -109,15 +109,16 @@ eq(plugin.on_key(key("a"),ctx),0,"move failure goes to app")
 eq(logs[#logs].event,"navigation_requested","move trace")
 eq(logs[#logs].fields.moved,false,"failed move trace")
 ctx.fail_move = false
-api.settings = {modifier="alt",mode="any",hook=false,elevated=true}
+api.settings = {modifier="alt",mode="any",hook=false}
 plugin.on_filter({},ctx)
-eq(captures[#captures].options.elevated,false,"elevation requires hook")
-api.settings = {modifier="alt",mode="any",hook=true,elevated=true}
+eq(captures[#captures].options.hook,false,"hook stays off")
+eq(captures[#captures].options.elevated,nil,"elevated is never requested")
+api.settings = {modifier="alt",mode="any",hook=true}
 eq(plugin.on_key(key("a",8),ctx),true,"alt handled")
 plugin.on_filter({},ctx)
 eq(captures[#captures].options.modifier,8,"alt capture")
 eq(captures[#captures].options.hook,true,"hook opt in")
-eq(captures[#captures].options.elevated,true,"elevated opt in")
+eq(captures[#captures].options.elevated,nil,"elevated is never requested")
 api.trace = nil
 eq(plugin.on_key(key("a",8),ctx),true,"optional trace absent")
 

@@ -373,9 +373,9 @@ def run_build_mode(plugins_dir: Path, dist_dir: Path, registry_path: Path, exter
         "updated_at": updated_at,
         "plugins": records,
     }
-    registry_path.write_text(
-        json.dumps(registry, indent=2, ensure_ascii=False) + "\n",
-        encoding="utf-8",
+    # 显式 LF：Windows 的文本模式会写成 CRLF，导致 CI（Linux）重新生成后 diff 不一致。
+    registry_path.write_bytes(
+        (json.dumps(registry, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
     )
 
     total_bytes = sum(r["size"] for r in records if r["package"])

@@ -12,7 +12,7 @@ settings:
   modifier: {type: select, label: "修饰键", options: "ctrl:Ctrl|alt:Alt|off:关闭", default: "ctrl"}
   mode: {type: select, label: "定位方式", options: "any:任意字母后|before:片段前|after:片段后", default: "before"}
   scope: {type: select, label: "处理范围", options: "matched:仅命中字母|all:全部字母", default: "matched"}
-  hook: {type: bool, label: "启用普通窗口按键钩子", default: false, hint: "在普通窗口接管修饰键加字母；改动需重启对应应用生效"}
+  hook: {type: bool, label: "启用普通窗口按键钩子", default: false, hint: "在普通窗口接管修饰键加字母；默认关闭，切换后立即生效"}
 files:
-  README.md: a0b2ee4622ca90a149f41aa16891e5cf47b4cce6a752a0be88cf03b91f9890ac
+  README.md: 2e4a5cdc8082c43944841e2e5b59a86b3e8e43b5cd5268a22930438e32372e39
   hook.lua: e3968470570bdccedaba92ec1b729fd9bfcb639dfadc792d9f757d0620c1f173

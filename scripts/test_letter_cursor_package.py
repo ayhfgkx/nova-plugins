@@ -25,9 +25,11 @@ def main():
     assert not manifest.get("capabilities"), "The plugin must not add a capability"
     settings = manifest["settings"]
     assert settings["modifier"]["options"] == "ctrl:Ctrl|alt:Alt|off:关闭"
-    for name, value in {"modifier": "ctrl", "mode": "before", "scope": "matched",
-                        "hook": "false", "elevated": "false"}.items():
+    for name, value in {"modifier": "ctrl", "mode": "before",
+                        "scope": "matched", "hook": "false"}.items():
         assert settings[name]["default"] == value, (name, settings[name])
+    # 提权开关已移除；只保留普通钩子开关，且默认关闭。
+    assert set(settings) == {"modifier", "mode", "scope", "hook"}, sorted(settings)
     assert set(manifest["files"]) == set(files)
     for name, data in files.items():
         assert manifest["files"][name] == hashlib.sha256(data).hexdigest(), name

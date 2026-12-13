@@ -1,0 +1,23 @@
+id: emoji-suggest
+type: hook
+name: 语义表情联想
+version: 1.0.0
+author: logicrw
+license: GPL-3.0
+min_nova: 1.0.6
+api_version: 2
+priority: -50
+capabilities: [clear_composition]
+description: 打中文词自动在候选树末尾联想对应 Emoji，支持按数字键直上屏（7,100+ 词表）
+homepage: https://github.com/logicrw/nova-emoji-suggest
+source: 词表整理自 rime-ice (GPL-3.0)、rime-wanxiang (CC-BY-4.0) 与常用语义扩展
+settings:
+  max_alts: {type: slider, label: "最多显示几个表情", min: 1, max: 4, step: 1, default: 2}
+  overview: {type: bool, label: "无焦点时联想表情", default: true, hint: "打单个词或整句命中词表时自动挂在末尾块"}
+  focus: {type: bool, label: "聚焦末词时联想表情", default: true, hint: "Tab 或方向键移到末尾词块时显示对应表情"}
+  commit_on_select: {type: bool, label: "选中表情直接上屏", default: true, hint: "按数字键选中末尾表情时连同前缀文字直接上屏，不污染词库"}
+  list_candidates: {type: bool, label: "普通列表同步显示表情", default: true, hint: "展开普通候选列表时同步追加表情候选"}
+files:
+  README.md: 4dfc490eeefed1efc0206b265da61795d3307867416147c015dc68b7e0e91a6f
+  emoji_dict.tsv: 86d476a5740013a951a0fb2c64c8ec3f680ad48c6b6ef0925ca5b891379c2031
+  hook.lua: 51f577774aea2ac684cacb2e77fe4d524b83905e8e59c1255b4e3e62076c4edf

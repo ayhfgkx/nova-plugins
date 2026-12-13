@@ -17,9 +17,13 @@ local function config()
     local modifiers = { ctrl = 4, alt = 8 }
     if not modifiers[modifier] or (mode ~= "any" and mode ~= "before" and mode ~= "after")
         or (scope ~= "matched" and scope ~= "all") then return nil end
-    -- 高权限接管需要用户显式勾选并授权；未勾选时宿主不会启动助手。
+    -- 单个下拉决定钩子权限：off=禁用, normal=普通权限, elevated=高级权限。
+    -- 旧版本存的是布尔值（true/false），这里兼容一下，避免升级后设置读不出来。
+    local hook = settings.hook
+    local want_hook = hook == "normal" or hook == "elevated" or hook == true
+    local want_elevated = hook == "elevated"
     return { modifier = modifiers[modifier], mode = mode, scope = scope,
-        hook = settings.hook == true, elevated = settings.elevated == true }
+        hook = want_hook, elevated = want_elevated }
 end
 
 local function navigation(ctx)

@@ -26,12 +26,11 @@ def main():
     settings = manifest["settings"]
     assert settings["modifier"]["options"] == "ctrl:Ctrl|alt:Alt|off:关闭"
     for name, value in {"modifier": "ctrl", "mode": "before",
-                        "scope": "matched", "hook": "false",
-                        "elevated": "false"}.items():
+                        "scope": "matched", "hook": "off"}.items():
         assert settings[name]["default"] == value, (name, settings[name])
-    # 两个开关都默认关闭：普通钩子决定是否接管，高权限开关只负责请求 UAC。
-    assert set(settings) == {"modifier", "mode", "scope", "hook",
-                             "elevated"}, sorted(settings)
+    assert settings["hook"]["options"] == "off:禁用|normal:普通权限|elevated:高级权限"
+    # 钩子权限是单个下拉，不再有独立的布尔开关。
+    assert set(settings) == {"modifier", "mode", "scope", "hook"}, sorted(settings)
     assert set(manifest["files"]) == set(files)
     for name, data in files.items():
         assert manifest["files"][name] == hashlib.sha256(data).hexdigest(), name

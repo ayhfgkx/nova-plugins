@@ -109,16 +109,21 @@ eq(plugin.on_key(key("a"),ctx),0,"move failure goes to app")
 eq(logs[#logs].event,"navigation_requested","move trace")
 eq(logs[#logs].fields.moved,false,"failed move trace")
 ctx.fail_move = false
-api.settings = {modifier="alt",mode="any",hook=false}
+api.settings = {modifier="alt",mode="any",hook="off"}
 plugin.on_filter({},ctx)
 eq(captures[#captures].options.hook,false,"hook stays off")
-eq(captures[#captures].options.elevated,nil,"elevated is never requested")
-api.settings = {modifier="alt",mode="any",hook=true}
+eq(captures[#captures].options.elevated,false,"elevated stays off")
+api.settings = {modifier="alt",mode="any",hook="normal"}
 eq(plugin.on_key(key("a",8),ctx),true,"alt handled")
 plugin.on_filter({},ctx)
 eq(captures[#captures].options.modifier,8,"alt capture")
 eq(captures[#captures].options.hook,true,"hook opt in")
-eq(captures[#captures].options.elevated,nil,"elevated is never requested")
+eq(captures[#captures].options.elevated,false,"normal keeps elevated off")
+api.settings = {modifier="alt",mode="any",hook="elevated"}
+plugin.on_filter({},ctx)
+eq(captures[#captures].options.hook,true,"elevated implies the hook")
+eq(captures[#captures].options.elevated,true,"elevated opt in")
+api.settings = {modifier="alt",mode="any",hook="normal"}
 api.trace = nil
 eq(plugin.on_key(key("a",8),ctx),true,"optional trace absent")
 

@@ -2,7 +2,7 @@ id: keymap-letter-cursor
 type: hook
 name: 字母光标键位
 description: 按修饰键加字母定位原始拼音或编码光标，支持片段首字母和循环跳转
-version: 1.0.0
+version: 1.0.1
 author: Nova
 license: GPL-3.0
 min_nova: 1.0.6
@@ -12,7 +12,7 @@ settings:
   modifier: {type: select, label: "修饰键", options: "ctrl:Ctrl|alt:Alt|off:关闭", default: "ctrl"}
   mode: {type: select, label: "定位方式", options: "any:任意字母后|before:片段前|after:片段后", default: "before"}
   scope: {type: select, label: "处理范围", options: "matched:仅命中字母|all:全部字母", default: "matched"}
-  hook: {type: select, label: "按键钩子权限", options: "off:禁用|normal:普通权限|elevated:高级权限", default: "off", hint: "普通权限压同级别热键；高级权限会请求管理员授权，用于压制管理员级热键"}
+  hook: {type: select, label: "按键钩子", options: "off:禁用|on:开启", default: "off"}
 files:
-  README.md: 61c7459d75a0367def1cef54ff5003f00b10eeb66b65ae61761f77a979b56f41
-  hook.lua: d8e0d57de3a326ebcb44e58020387e3fd80418ab24eb460e6ae7cb02908d0004
+  README.md: cfdacf7ac314575c429fec73b966f426e45231d66bd80aa2e44dcfb325500e94
+  hook.lua: 84e771c50e6789f3c61bb0a14455afcd573136e934ef51b02fa0a9fac360f34d

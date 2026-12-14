@@ -25,11 +25,11 @@ def main():
     assert not manifest.get("capabilities"), "The plugin must not add a capability"
     settings = manifest["settings"]
     assert settings["modifier"]["options"] == "ctrl:Ctrl|alt:Alt|off:关闭"
-    for name, value in {"modifier": "ctrl", "mode": "before",
-                        "scope": "matched", "hook": "off"}.items():
+    for name, value in {"modifier": "ctrl", "mode": "before", "scope": "matched"}.items():
         assert settings[name]["default"] == value, (name, settings[name])
-    assert settings["hook"]["options"] == "off:禁用|normal:普通权限|elevated:高级权限"
-    # 钩子权限是单个下拉，不再有独立的布尔开关。
+    assert settings["hook"] == {
+        "type": "select", "label": "按键钩子", "options": "off:禁用|on:开启", "default": "off",
+    }
     assert set(settings) == {"modifier", "mode", "scope", "hook"}, sorted(settings)
     assert set(manifest["files"]) == set(files)
     for name, data in files.items():

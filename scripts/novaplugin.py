@@ -57,7 +57,7 @@ TYPE_MANIFEST_KEYS = {
     "model": {"arch", "role", "tokenizer", "context", "tau", "repick_tau", "reranker_weight", "eval", "charmap", "rare"},
     "punct": set(),
 }
-ALLOWED_CAPABILITIES = {"clear_composition", "override_empty_tree"}
+ALLOWED_CAPABILITIES = {"clear_composition", "override_empty_tree", "toggle_mode", "transform_text"}
 ALLOWED_HOOK_POINTS = {
     "key", "translate", "filter", "commit", "idle",
     "on_key", "on_translate", "on_filter", "on_commit", "on_idle",

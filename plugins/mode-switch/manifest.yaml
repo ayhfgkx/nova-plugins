@@ -1,0 +1,21 @@
+id: mode-switch
+type: hook
+name: 简繁转换与模式快捷键
+version: 1.0.0
+author: Nova
+license: GPL-3.0
+min_nova: 1.0.6
+api_version: 2
+priority: -90
+capabilities: [toggle_mode, transform_text]
+description: 简繁转换（标准繁 / 台湾正体 / 香港繁体）与全角、中英、标点快捷键切换，全部可在插件设置中开关与改键
+settings:
+  trad_mode: {type: select, label: "简繁输出模式", options: "off:关闭（简体）|s2t:繁体（OpenCC 标准）|s2tw:台湾正体|s2twp:台湾正体（含惯用词）|s2hk:香港繁体", default: "off", hint: "可在设置中固定，也可用快捷键随时切换"}
+  trad_variant: {type: select, label: "快捷键开启繁体时使用", options: "s2t:繁体（OpenCC 标准）|s2tw:台湾正体|s2twp:台湾正体（含惯用词）|s2hk:香港繁体", default: "s2t"}
+  trad_key: {type: select, label: "简繁切换快捷键", options: "off:禁用|ctrl+shift+f:Ctrl+Shift+F|ctrl+shift+4:Ctrl+Shift+4|alt+shift+t:Alt+Shift+T", default: "ctrl+shift+f"}
+  full_shape_key: {type: select, label: "全角 / 半角切换快捷键", options: "off:禁用（防误触）|shift+space:Shift+Space|ctrl+shift+3:Ctrl+Shift+3|ctrl+comma:Ctrl+,", default: "off", hint: "默认禁用以防误触全角，需要时在此开启"}
+  punct_key: {type: select, label: "中 / 英标点切换快捷键", options: "off:禁用|ctrl+period:Ctrl+.|ctrl+shift+5:Ctrl+Shift+5", default: "ctrl+period"}
+  ascii_key: {type: select, label: "中 / 英模式切换快捷键", options: "off:禁用（使用本体单按 Shift）|ctrl+shift+2:Ctrl+Shift+2|shift+space:Shift+Space", default: "off"}
+files:
+  README.md: 61a3989333b24a70b164828f84e8b372deace4e8ee0296bc7a70738130d75f4e
+  hook.lua: ca1b28ecfd33312c8b9ebca2c17492b9239b3c99e9f3f839b4ca376f2297059c

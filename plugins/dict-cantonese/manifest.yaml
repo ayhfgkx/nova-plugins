@@ -1,0 +1,13 @@
+id: dict-cantonese
+type: dict
+name: 粤语词库
+version: 1.0.0
+author: Nova Community
+license: CC-BY-4.0
+description: 粤语常用字词，用普通话拼音输入；简体、繁体写法并列。
+homepage: https://github.com/rime/rime-cantonese
+source: rime-cantonese 的 jyut6ping3.words/chars（CC BY 4.0），普通话读音用 pypinyin 标注
+min_nova: 1.0.5.5
+files:
+  README.md: 3129a17731995fd6bd1c379880ad386041ff2729fef20a211474416f6a85851b
+  words.tsv: 7e28ed4de8d71cf2b348e0634db4a892b5703591d9f0ac7095c53d6fe2aa246a

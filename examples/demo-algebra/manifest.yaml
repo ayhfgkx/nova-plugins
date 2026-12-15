@@ -1,0 +1,11 @@
+id: demo-algebra
+type: algebra
+name: 示例拼写规则
+description: 内置 11 对之外的自定义规则：hu 和 fu 互通，g 和 k 互通（罚得重一点）
+version: 1.0.0
+author: Nova Community
+license: MIT
+min_nova: 1.0.6
+mode: append
+files:
+  rules.tsv: 4f396330769e50c18ed344f5d90a5274e3b63b9975da2cce8ee5ce6be458150a

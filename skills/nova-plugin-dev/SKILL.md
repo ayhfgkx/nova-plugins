@@ -45,7 +45,7 @@ Columns are separated by Tab. "No blank/comment lines" means the file must not c
 | `table` | `table.tsv` | `code<TAB>text` (column order reversed vs phrase/dict), ≥100 entries, blank lines OK, no `#` lines |
 | `shuangpin` | `keys.tsv` | `two keys<TAB>syllable`, keys `[a-z;]`, first key not `;`, must cover every syllable in `scripts/nova_quanpin.txt` (by Ziranma code); no blank/comment lines |
 | `aux` | `codes.tsv` | `one char<TAB>code[,code…]`, each code **exactly two lowercase letters**, ≥99% coverage; no blank/comment lines. Never name it `aux.tsv` |
-| `algebra` | `rules.tsv` | `initial|final|syllable<TAB>a<TAB>b[<TAB>positive cost]`, bidirectional; blank and `#` lines skipped |
+| `algebra` | `rules.tsv` | `initial|final|syllable<TAB>a<TAB>b[<TAB>positive cost]`, bidirectional; blank and `#` lines skipped. The 11 common fuzzy pairs (z/zh, c/ch, s/sh, n/l, f/h, r/l, an/ang, en/eng, in/ing, ian/iang, uan/uang) are built into Nova settings; use `algebra` only for rules outside them. Each installed algebra plugin gets its own switch in the settings' fuzzy section. Example: `examples/demo-algebra` |
 | `punct` | `symbols.yaml` | top keys `'/cat'` matching `^/[a-z]{1,16}$`, not starting with `o`/`u`; value is a flow list, a scalar or a block list (date templates allowed; put backslashes inside single quotes); typed as `o<cat>` by default, or `/<cat>` when the user sets the plugin's `lead` setting to `slash` (declare `lead: {type: select, label: "前导键", options: "o:o 键|slash:/ 键", default: "o"}`) |
 | `keymap` | `keys.yaml` | top-level presets plus `bindings:` (see below) |
 | `theme` | `theme.yaml` | must have `name:`; colors quoted `"#RRGGBB"`/`"#RRGGBBAA"` |

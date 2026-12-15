@@ -294,7 +294,13 @@ files:
 好	nz,nv
 ```
 
-### 6. `algebra`（模糊音与拼写等价）
+### 6. `algebra`（自定义拼写规则）
+
+常用的 11 对模糊音（`z`/`zh`、`c`/`ch`、`s`/`sh`、`n`/`l`、`f`/`h`、`r`/`l`、`an`/`ang`、`en`/`eng`、`in`/`ing`、`ian`/`iang`、`uan`/`uang`）已经内置在 Nova 里，用户在「设置 → 选项 → 模糊音」里一对一对地勾，不需要插件。`algebra` 插件用来写内置没有的规则（某个地方口音、个人习惯）。
+
+- 装好的 `algebra` 插件在设置的「模糊音」一栏里各有一个开关，和内置的 11 对放在一起，可以随时开关。
+- 和内置开关同时打开时规则会合在一起生效；同一对规则不用在插件里再写一遍。
+- 升级迁移：旧版本里开着的 `algebra` 插件，如果每条规则都恰好是内置的某一对、代价也是默认的 `1`，升级后会自动换成对应的内置开关并把插件关掉（只做一次）。有任何一条自定义规则或别的代价的插件不动。
 
 - `rules.tsv`：每行 `类型<Tab>拼写A<Tab>拼写B[<Tab>代价]`，空行和 `#` 开头的行跳过，至少一条规则。
   - 类型：`initial`（声母）、`final`（韵母）、`syllable`（整个音节）。
@@ -303,15 +309,15 @@ files:
 - 对全拼和所有双拼方案（自然码、内置及第三方双拼）都生效，对形码方案不生效。
 - manifest 可选字段 `mode`：
   - `append`（默认）：和其他已启用 algebra 插件的规则合在一起。
-  - `replace`：丢掉**在它之前加载的** algebra 插件的规则，从它开始重新累积。加载顺序是插件列表的顺序（内置插件按固定顺序在前，其余按 `name` 排序）。Nova 本体没有默认开启的模糊音规则。
+  - `replace`：丢掉**在它之前加载的** algebra 插件的规则，从它开始重新累积。加载顺序是插件列表的顺序（内置插件按固定顺序在前，其余按 `name` 排序）。`replace` 不影响内置的 11 对开关。
 
 `manifest.yaml`：
 
 ```yaml
 id: demo-algebra
 type: algebra
-name: 示例模糊音
-description: z/zh、c/ch、s/sh 与 n/l 双向模糊
+name: 示例拼写规则
+description: 内置 11 对之外的自定义规则：hu 和 fu 互通，g 和 k 互通（罚得重一点）
 version: 1.0.0
 author: Nova Community
 license: MIT
@@ -324,11 +330,11 @@ files:
 `rules.tsv`：
 
 ```tsv
-initial	z	zh
-initial	c	ch
-initial	s	sh
-initial	n	l	1.2
+syllable	hu	fu
+initial	g	k	1.5
 ```
+
+完整示例见 `examples/demo-algebra`。
 
 ### 7. `punct`（符号分类表）
 

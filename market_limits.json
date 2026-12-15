@@ -1,0 +1,6 @@
+{
+  "_comment": "只写进 registry.json、不写进 manifest.yaml 的上架限制。replaced_in_nova：插件从这个 Nova 版本起被本体取代，本机版本（去掉 -beta.N 后缀）大于等于它时插件中心不再列出；已装的照常用。1.0.6.3 起模糊音内置；1.0.6.2 及它的补丁版 1.0.6.2.x 仍能看到 fuzzy-*。",
+  "fuzzy-chuan": { "replaced_in_nova": "1.0.6.3" },
+  "fuzzy-mandarin": { "replaced_in_nova": "1.0.6.3" },
+  "fuzzy-south": { "replaced_in_nova": "1.0.6.3" }
+}

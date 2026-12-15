@@ -168,6 +168,43 @@ def load_external_entries(external_path: Path, local_ids: set, errors: list) -> 
     return records
 
 
+LIMITS_FILE = "market_limits.json"
+VERSION_RE = __import__("re").compile(r"^\d+(\.\d+){1,3}$")
+
+
+def apply_market_limits(records: list, limits_path: Path, errors: list) -> None:
+    """把 market_limits.json 里的 replaced_in_nova 并进索引记录。
+
+    这个字段只写在索引里，不写进 manifest.yaml：已发布的旧版校验器遇到不认识的
+    manifest 字段会拒装，而需要它的正是旧版用户（例如 1.0.6.3 起模糊音内置，
+    fuzzy-* 只对 1.0.6.2 及它的补丁版显示）。插件中心看到当前版本（去掉测试版后缀）
+    大于等于它就不列出这个插件。
+    """
+    if not limits_path.is_file():
+        return
+    try:
+        raw = json.loads(limits_path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        errors.append(f"{limits_path.name}: 无法解析 JSON：{exc}")
+        return
+    if not isinstance(raw, dict):
+        errors.append(f"{limits_path.name}: 顶层应为对象（插件 id → 限制）")
+        return
+    by_id = {r["id"]: r for r in records}
+    for pid, lim in raw.items():
+        if pid.startswith("_"):
+            continue
+        rec = by_id.get(pid)
+        if rec is None:
+            errors.append(f"{limits_path.name}: 没有这个插件：{pid}")
+            continue
+        mx = lim.get("replaced_in_nova") if isinstance(lim, dict) else None
+        if not isinstance(mx, str) or not VERSION_RE.match(mx):
+            errors.append(f"{limits_path.name} ({pid})：replaced_in_nova 应为形如 1.0.6.3 的版本号")
+            continue
+        rec["replaced_in_nova"] = mx
+
+
 def iter_plugin_dirs(plugins_dir: Path) -> list:
     if not plugins_dir.is_dir():
         return []
@@ -246,6 +283,7 @@ def run_check_mode(plugins_dir: Path, dist_dir: Path, registry_path: Path, exter
 
     ext_records = load_external_entries(external_path, local_ids, errors)
     expected_records.extend(ext_records)
+    apply_market_limits(expected_records, REPO_ROOT / LIMITS_FILE, errors)
 
     if not registry_path.is_file():
         errors.append(f"缺少索引文件：{registry_path}")
@@ -355,6 +393,13 @@ def run_build_mode(plugins_dir: Path, dist_dir: Path, registry_path: Path, exter
             f.unlink()
 
     records.extend(ext_records)
+    limit_errors = []
+    apply_market_limits(records, REPO_ROOT / LIMITS_FILE, limit_errors)
+    if limit_errors:
+        print("\n构建中止：", file=sys.stderr)
+        for e in limit_errors:
+            print(f"  - {e}", file=sys.stderr)
+        return 1
 
     updated_at = updated_at_arg
     if not updated_at:

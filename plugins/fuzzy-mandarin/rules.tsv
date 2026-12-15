@@ -1,0 +1,10 @@
+# 普通话常见模糊音规则（双向生效）
+initial	zh	z
+initial	ch	c
+initial	sh	s
+initial	n	l
+final	an	ang
+final	en	eng
+final	in	ing
+final	ian	iang
+final	uan	uang

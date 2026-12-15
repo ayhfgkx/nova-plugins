@@ -24,6 +24,9 @@ Nova 客户端（macOS 与 Windows）的内置「插件市场」直接读取本�
 | | `aux-shouyou` | 首右 | 按字的首部和右部取码挑字 |
 | | `aux-shyplus` | 首右+ | 首右的改进版，重码更少 |
 | | `aux-wx` | 万象形码 | 两个字母的形码，常用字和生僻字都能挑（数据来自万象拼音项目，CC-BY-4.0） |
+| **模糊音（只给 1.0.6.2 及以前）** | `fuzzy-mandarin` | 普通话常见模糊音 | 平舌翘舌、前后鼻音、`n` 和 `l` 互通。Nova 1.0.6.3 起模糊音内置在设置里，插件中心不再列出这三个 |
+| | `fuzzy-south` | 南方模糊音 | 平舌翘舌、前后鼻音互通 |
+| | `fuzzy-chuan` | 川渝模糊音 | `n` 和 `l`、`f` 和 `h`、平舌翘舌、前后鼻音互通 |
 | **键位** | `keymap-emacs` | Emacs 编辑键位 | `Ctrl+B/F/A/E` 移光标，`Ctrl+H/D/K/T/G` 删改字母，`Alt+F/B` 换词块，`Alt+D`/`Alt+退格` 删词块 |
 | | `keymap-vim` | Vim 光标键位 | `Ctrl+H/L` 在词块之间切换，`Ctrl+J/K` 逐个字母移光标 |
 | | `pending-punctuation` | 标点暂存 | 标点留在输入框里作为分句边界，整段打完按空格一次上屏（需 Nova 1.0.6+） |

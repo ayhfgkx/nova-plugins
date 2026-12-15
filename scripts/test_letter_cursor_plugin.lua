@@ -16,15 +16,16 @@ local function key(letter, modifier, flags)
 end
 local function context(raw, segments)
     return { nav = { raw = raw, cursor = #raw, focused = false, segments = segments or {} },
-        ascii = false, composing = true,
-        get_option = function(self) return self.ascii end,
-        is_composing = function(self) return self.composing end }
+        ascii = false, composing = true }
 end
 local function fixture(settings)
     local moves, captures, logs = {}, {}, {}
     local api = {
         settings = settings or {mode = "any"},
-        navigation = function(ctx) return ctx.nav end,
+        navigation = function(ctx)
+            if ctx.ascii or not ctx.composing or not ctx.nav or ctx.nav.raw == "" then return nil end
+            return ctx.nav
+        end,
         move_cursor = function(ctx, position, before)
             moves[#moves + 1] = { ctx = ctx, position = position, before = before }
             if ctx.fail_move then return false end
@@ -103,11 +104,12 @@ end
 eq(#moves,0,"unrelated keys do not move")
 eq(plugin.on_key(key("a",1073741828,{release=true}),ctx),nil,"release falls through")
 eq(logs[#logs].event,"key_release","release trace")
+eq(logs[#logs].fields.modifier,4,"release trace omits release bit")
 eq(#moves,0,"release does not move")
 ctx.fail_move = true
 eq(plugin.on_key(key("a"),ctx),0,"move failure goes to app")
-eq(logs[#logs].event,"navigation_requested","move trace")
-eq(logs[#logs].fields.moved,false,"failed move trace")
+eq(logs[#logs].event,"navigation_request_result","move request trace")
+eq(logs[#logs].fields.accepted,false,"rejected request trace")
 ctx.fail_move = false
 api.settings = {modifier="alt",mode="any",hook="off"}
 plugin.on_filter({},ctx)
@@ -117,6 +119,11 @@ eq(plugin.on_key(key("a",8),ctx),true,"alt handled")
 plugin.on_filter({},ctx)
 eq(captures[#captures].options.modifier,8,"alt capture")
 eq(captures[#captures].options.hook,true,"hook opt in")
+for _, value in ipairs({"true", "normal", "elevated"}) do
+    api.settings.hook = value
+    plugin.on_filter({},ctx)
+    eq(captures[#captures].options.hook,false,"legacy hook value stays off: " .. value)
+end
 api.trace = nil
 eq(plugin.on_key(key("a",8),ctx),true,"optional trace absent")
 

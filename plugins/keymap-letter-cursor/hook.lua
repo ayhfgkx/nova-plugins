@@ -21,13 +21,6 @@ local function config()
         hook = settings.hook == "on" }
 end
 
-local function navigation(ctx)
-    if ctx:get_option("ascii_mode") or not ctx:is_composing() then return nil end
-    local info = nova.navigation(ctx)
-    if not info or type(info.raw) ~= "string" or info.raw == "" then return nil end
-    return info
-end
-
 local function targets(info, mode)
     local result = {}
     local function add(index, position)
@@ -39,11 +32,8 @@ local function targets(info, mode)
     if mode == "any" then
         for index = 0, #info.raw - 1 do add(index, index + 1) end
     else
-        for _, segment in ipairs(info.segments or {}) do
-            if type(segment.from) == "number" and type(segment.to) == "number"
-                and segment.from >= 0 and segment.from < segment.to and segment.to <= #info.raw then
-                add(segment.from, mode == "before" and segment.from or segment.to)
-            end
+        for _, segment in ipairs(info.segments) do
+            add(segment.from, mode == "before" and segment.from or segment.to)
         end
     end
     return result
@@ -53,7 +43,7 @@ return {
     on_filter = function(_cands, ctx)
         if not available() then return nil end
         local options = config()
-        local info = options and navigation(ctx)
+        local info = options and nova.navigation(ctx)
         if not info then
             nova.capture_keys(ctx, nil)
             return nil
@@ -83,13 +73,13 @@ return {
         if type(code) ~= "number" or code < 97 or code > 122 then return nil end
         if key:release() then
             if type(key.modifier) == "number" and key.modifier % 1073741824 == options.modifier then
-                trace("key_release", { keycode = code, modifier = key.modifier })
+                trace("key_release", { keycode = code, modifier = options.modifier })
             end
             return nil
         end
         if key.modifier ~= options.modifier or key:shift()
             or (type(key.super) == "function" and key:super()) then return nil end
-        local info = navigation(ctx)
+        local info = nova.navigation(ctx)
         if not info then return nil end
         local letter, first, next_target = string.char(code), nil, nil
         for _, target in ipairs(targets(info, options.mode)) do
@@ -105,10 +95,10 @@ return {
         if position then
             trace("target_selected", { keycode = code, modifier = options.modifier,
                 mode = options.mode, cursor = info.cursor, target = position,
-                segment_count = #(info.segments or {}) })
-            local moved = nova.move_cursor(ctx, position, options.mode == "before")
-            trace("navigation_requested", { target = position, mode = options.mode, moved = moved })
-            if moved then return true end
+                segment_count = #info.segments })
+            local accepted = nova.move_cursor(ctx, position, options.mode == "before")
+            trace("navigation_request_result", { target = position, mode = options.mode, accepted = accepted })
+            if accepted then return true end
             return 0
         end
         trace("target_miss", { keycode = code, mode = options.mode,

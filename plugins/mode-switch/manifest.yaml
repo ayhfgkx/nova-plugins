@@ -1,10 +1,10 @@
 id: mode-switch
 type: hook
 name: 简繁转换与模式快捷键
-version: 1.0.0
+version: 1.1.0
 author: Nova
 license: GPL-3.0
-min_nova: 1.0.6
+min_nova: 1.0.6.3
 api_version: 2
 priority: -90
 capabilities: [toggle_mode, transform_text]
@@ -18,4 +18,4 @@ settings:
   ascii_key: {type: select, label: "中 / 英模式切换快捷键", options: "off:禁用（使用本体单按 Shift）|ctrl+shift+2:Ctrl+Shift+2|shift+space:Shift+Space", default: "off"}
 files:
   README.md: 61a3989333b24a70b164828f84e8b372deace4e8ee0296bc7a70738130d75f4e
-  hook.lua: ca1b28ecfd33312c8b9ebca2c17492b9239b3c99e9f3f839b4ca376f2297059c
+  hook.lua: 53d9c7c23c9d36acc6aee237100041f35b6748f71fb617de4c78ebf3bd751e51

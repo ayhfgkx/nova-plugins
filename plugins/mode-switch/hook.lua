@@ -1,9 +1,9 @@
 -- mode-switch -- 简繁转换与模式快捷键（全角 / 中英 / 标点）
--- 需要 Nova 1.0.7+（capabilities: toggle_mode, transform_text）。
+-- 需要 Nova 1.0.6.3-beta.2 起（capabilities: toggle_mode, transform_text）；旧版本没有这几个接口时不做任何事。
 --
 -- 设计要点：
---   1. 简繁转换复用 librime 内置 C++ OpenCC（s2t/s2tw/s2twp/s2hk），零大词表、零卡顿；
---      仅对输出文字做纯显示映射，不改 ctx.input、不改词块边界与排序。
+--   1. 简繁转换由本体做：插件只用 nova.set_output 告诉本体输出哪种繁体（s2t/s2tw/s2twp/s2hk），
+--      本体在上屏和界面显示时用 OpenCC 转换；候选、词块、整句和学词一律保持简体。
 --   2. 快捷键（简繁 / 全角 / 标点 / 中英）全部可在插件设置页开关或更换；
 --      全角切换默认禁用，避免误触导致全角英文。
 
@@ -72,78 +72,37 @@ local function toggle_trad_mode()
     return next_mode
 end
 
-local function has_non_ascii(s)
-    return type(s) == "string" and s:find("[\128-\255]") ~= nil
-end
-
 return {
     on_key = function(key, ctx)
+        -- 宿主没有这几个接口（旧版本）时什么都不做。
+        if type(nova.set_output) ~= "function" or type(nova.set_option) ~= "function" then return nil end
         if not key or (key.release and key:release()) then return nil end
-
         if match_hotkey(key, nova.get_setting("trad_key", "ctrl+shift+f")) then
-            toggle_trad_mode()
+            local mode = toggle_trad_mode()
+            nova.set_output(ctx, CONFIG_MAP[mode] or "")
             nova.refresh(ctx)
             return true
         end
-
         if match_hotkey(key, nova.get_setting("full_shape_key", "off")) then
             nova.set_option(ctx, "full_shape", not ctx:get_option("full_shape"))
             nova.refresh(ctx)
             return true
         end
-
         if match_hotkey(key, nova.get_setting("punct_key", "ctrl+period")) then
             nova.set_option(ctx, "ascii_punct", not ctx:get_option("ascii_punct"))
             nova.refresh(ctx)
             return true
         end
-
         if match_hotkey(key, nova.get_setting("ascii_key", "off")) then
             nova.set_option(ctx, "ascii_mode", not ctx:get_option("ascii_mode"))
             return true
         end
-
         return nil
     end,
-
+    -- 每次出候选时把当前的简繁模式告诉本体（新会话、改了设置页都能跟上）；候选本身不动。
     on_filter = function(cands, ctx)
-        local mode = current_trad_mode()
-        local cfg = CONFIG_MAP[mode]
-        if not cfg then return nil end
-        if ctx:get_option("ascii_mode") then return nil end
-
-        local function convert(text)
-            if not has_non_ascii(text) then return text end
-            return nova.opencc(cfg, text)
-        end
-
-        nova.tree.map_text(ctx, convert)
-
-        if not cands or #cands == 0 then return nil end
-        local changed = false
-        local out = {}
-        for i = 1, #cands do
-            local c = cands[i]
-            if c.type ~= "english" and has_non_ascii(c.text) then
-                local mapped = convert(c.text)
-                if mapped ~= c.text then
-                    changed = true
-                    out[i] = {
-                        text = mapped,
-                        comment = c.comment,
-                        type = c.type,
-                        start = c.start,
-                        _end = c._end,
-                        preedit = c.preedit,
-                    }
-                else
-                    out[i] = c
-                end
-            else
-                out[i] = c
-            end
-        end
-        if not changed then return nil end
-        return out
+        if type(nova.set_output) ~= "function" then return nil end
+        nova.set_output(ctx, CONFIG_MAP[current_trad_mode()] or "")
+        return nil
     end,
 }

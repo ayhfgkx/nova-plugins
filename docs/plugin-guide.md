@@ -812,7 +812,7 @@ end
 | `nova.commit_text(text)` | 直接上屏 `text`，成功返回 `true`。**只在 `on_key` 和 `on_idle` 里有效**，其他回调里返回 `false` |
 | `nova.clear_composition(ctx)` | 清空当前输入，成功返回 `true`。需要 `clear_composition` 能力，没声明时调用会报错并禁用插件 |
 
-**非纯汉字 / 排版动作类增强的推荐范式**（Emoji、成对符号包裹等）：Nova 的学词规则要求「字数等于音节数」，且词块树内的固定段（`nova_pins`）假设每个音节对应一个汉字。带 Emoji 或成对符号的文本既不会进个人词库，也不应长期固定在词块树中（会破坏逐字偏移，还可能把原学词误标为退回）。如需提供这类增强，请参考官方插件 `emoji-suggest`：预览阶段可用 `add_alts` 挂备选；当用户在 `on_key` 中按下明确命令键、或按数字键选中插件挂出的非纯汉字备选时，直接调用 `nova.clear_composition(ctx)` + `nova.commit_text(...)` 上屏。这是用户显式触发的动作，不违背「打字过程首选稳定」红线。
+**非纯汉字 / 排版动作类增强的推荐范式**（Emoji、成对符号包裹等）：Nova 的学词规则要求「字数等于音节数」，且词块树内的固定段（`nova_pins`）假设每个音节对应一个汉字。带 Emoji 或成对符号的文本既不会进个人词库，也不应长期固定在词块树中（会破坏逐字偏移，还可能把原学词误标为退回）。如需提供这类增强，请参考官方插件 `emoji-suggest`：预览阶段可用 `add_alts` 挂备选；当用户在 `on_key` 中按下明确命令键、或按数字键选中插件挂出的非纯汉字备选时，**先调用 `nova.commit_text(...)`，成功后再调用 `nova.clear_composition(ctx)`**（切勿先 `clear_composition`，否则开启「标点暂存」插件时会清掉暂存前文 `nova_pending_prefix`）。这是用户显式触发的动作，不违背「打字过程首选稳定」红线。
 
 **停顿刷新**
 

@@ -205,7 +205,7 @@ Invalid preset values are ignored silently.
 
 - `nova.commit_text(text)` works only inside `on_key` and `on_idle`; elsewhere it returns `false`.
 - `nova.clear_composition(ctx)` requires `clear_composition`. Calling it without the capability raises an error, which disables the plugin.
-- **Non-hanzi / formatting actions (e.g. emoji, paired-symbol wrappers):** Nova's learning rules require `utf8.len(text) == syllable_count` and `nova_pins` assumes 1 char per syllable. Follow `emoji-suggest`: optionally preview via `add_alts`, then on explicit user command/selection in `on_key`, commit with `clear_composition` + `commit_text` instead of persisting non-hanzi text in tree pins.
+- **Non-hanzi / formatting actions (e.g. emoji, paired-symbol wrappers):** Nova's learning rules require `utf8.len(text) == syllable_count` and `nova_pins` assumes 1 char per syllable. Follow `emoji-suggest`: optionally preview via `add_alts`, then on explicit user command/selection in `on_key`, call `nova.commit_text(...)` **before** `nova.clear_composition(ctx)` (clearing first drops `nova_pending_prefix` when `pending-punctuation` is enabled) instead of persisting non-hanzi text in tree pins.
 - Duplicate `settings.hotkey` or `settings.leader` (other than `none`/`off`) across enabled `on_key` hooks are logged as conflicts at load time.
 
 **Idle and gating**

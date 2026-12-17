@@ -400,7 +400,7 @@ files:
 |---|---|---|
 | `letter`（逐字母移光标） | `plain`（←/→）、`alt`、`ctrl`、`shift`（对应修饰键 + ←/→） | `plain` |
 | `syllable`（按音节跳） | 同上 | `alt` 和 `ctrl` 都认 |
-| `focus`（换焦点块） | `tab`（Tab / Shift+Tab）、`shift`、`alt`、`ctrl`、`plain`（修饰键 + ←/→） | `tab` |
+| `focus`（换焦点块） | `tab`（Tab 往后；1.0.6.3 起 Shift+Tab 固定是在焦点块里逐个选字，以前是上一块）、`shift`、`alt`、`ctrl`、`plain`（修饰键 + ←/→） | `tab` |
 | `resize`（伸缩焦点块） | `brackets`（`[` `]`）、`comma`（`,` `.`）、`shift`（Shift + ←/→） | `brackets` |
 
 插件写了某个预设，就替换用户在设置里为这个动作选的键组。

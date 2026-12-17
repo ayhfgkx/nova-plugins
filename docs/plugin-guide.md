@@ -746,6 +746,8 @@ files:
 | `raw` | 用户实际敲的字母。自然码下等于 `input`；全拼和其他双拼方案下是原始拼音 / 按键 |
 | `focused` | 是否有焦点块 |
 | `cursor` | 用户可见光标在 `input` 里的位置，没有焦点时等于 `#input` |
+| `covered_to` | 词块树从 0 开始连续覆盖到的字节偏移，无词块时为 `0`（1.0.6.3+）。判断整串输入已被词块树连续覆盖可用 `info.covered_to == #info.input and #info.input > 0` |
+| `pending` | 布尔值：当前输入末尾是否有尚未敲完的待定音节（1.0.6.3+）。全拼合并未完成音节状态，双拼合并末尾未覆盖单字母；形码恒为 `false` |
 
 判断「输入里有没有辅助码」的标准写法是 `info.input:gsub("V", ""):find("%u")`：先去掉简拼的 `V`（全拼和双拼混输都有），再找大写字母。
 
@@ -778,6 +780,29 @@ files:
 - `opts.open_overview`：默认 `true`。当前没有焦点块、也没有别的块挂着候选列时，给这块加上候选列标记，让备选直接带数字显示；否则备选照样挂上，用户 Tab 到这块时才看到。
 - **以下情况沙盒直接拒绝（返回 `false`，什么都不挂）**：输入串去掉简拼占位符 `V` 后仍有大写字母（即打了辅助码），或含反引号；任一词块是辅助码筛字块或打错键尾块；插件给的 `to` / `from` 不是整数、小于 0 或超过输入长度，或 `from >= to`（只丢这一项）。
 
+**焦点态（`focused`）与 `from`/`to` 行为**：
+
+- 有焦点块（`info.focused == true`）时，`add_alts` 仍允许往既有词块挂备选，但 `opts.open_overview` 不会展开其他块的候选列；此时数字键只选择**焦点块**的备选。
+- 插件可按需求在 `info.focused` 时直接跳过，或找到 `b.focused == true` 的块仅给它挂备选：
+
+```lua
+-- 1) 仅给焦点块挂备选（未聚焦时跳过）
+for _, b in ipairs(blocks) do
+    if b.focused then
+        nova.tree.add_alts(ctx, b.index, { b.text .. "!" })
+        break
+    end
+end
+
+-- 2) 跨块备选：挂在末块上，用 from/to 覆盖最后两块（选中时替换 [from, to) 整个区间）
+if #blocks >= 2 then
+    local prev, last = blocks[#blocks - 1], blocks[#blocks]
+    nova.tree.add_alts(ctx, last.index, {
+        { text = "合成词", from = prev.from, to = last.to },
+    })
+end
+```
+
 `nova.tree.clear(ctx)`：需要 `override_empty_tree` 能力（没声明时调用会报错并禁用插件）。只在没有可解析的词块时清空词块树属性，返回是否清空。
 
 **上屏与清空**
@@ -786,6 +811,8 @@ files:
 |---|---|
 | `nova.commit_text(text)` | 直接上屏 `text`，成功返回 `true`。**只在 `on_key` 和 `on_idle` 里有效**，其他回调里返回 `false` |
 | `nova.clear_composition(ctx)` | 清空当前输入，成功返回 `true`。需要 `clear_composition` 能力，没声明时调用会报错并禁用插件 |
+
+**非纯汉字 / 排版动作类增强的推荐范式**（Emoji、成对符号包裹等）：Nova 的学词规则要求「字数等于音节数」，且词块树内的固定段（`nova_pins`）假设每个音节对应一个汉字。带 Emoji 或成对符号的文本既不会进个人词库，也不应长期固定在词块树中（会破坏逐字偏移，还可能把原学词误标为退回）。如需提供这类增强，请参考官方插件 `emoji-suggest`：预览阶段可用 `add_alts` 挂备选；当用户在 `on_key` 中按下明确命令键、或按数字键选中插件挂出的非纯汉字备选时，直接调用 `nova.clear_composition(ctx)` + `nova.commit_text(...)` 上屏。这是用户显式触发的动作，不违背「打字过程首选稳定」红线。
 
 **停顿刷新**
 
@@ -840,10 +867,11 @@ Nova 的核心要求是「整句首选稳定、辅助码精确、增强零副作
 **沙盒管不到、必须自己遵守的约定**：
 
 1. **辅助码和打错键优先**：只要 `info.input:gsub("V", ""):find("%u")` 为真，或 `nova.tree.blocks(ctx)` 里任一块的 `aux` 或 `typo` 为真，增强插件在回调开头就原样返回，什么都不做（不只是不挂备选，也不要改列表、不要请求停顿）。其中 `info = nova.layout(ctx)`。
-2. **只读增强**：简拼、纠错、缩写一类的增强只在 `on_filter` 里查词，用 `nova.tree.add_alts` 挂成备选。不要通过 `on_translate` 插入高 `quality` 的候选去抢首选，也不要无故重排 `cands` 的第 2 项以后。
-3. **完整双拼零打扰**（双拼简拼类插件）：没有焦点块（`not info.focused`），且整串 `raw` 已经能切成完整双拼（偶数长度且 `nova.sp_to_zrm(info.raw, info.id) ~= nil`）时，不要弹出跨音节的简拼备选。
-4. `override_empty_tree` 只用于词块树还没建出来时的合理场景。比如只敲了一个声母、还没有词块时，把「了」「的」「吗」这类单字排到最前。
-5. 不要试图通过其他插件类型（例如 `algebra`）注入全局单声母简拼规则：那会改变主解码的切分和排序，破坏辅助码筛字和语言模型纠错。
+2. **树未覆盖 / 拒挂时静默降级**：当 `info.pending` 为真、树未连续覆盖（`info.covered_to < #info.input`），或因 `aux`/`typo` 块导致 `add_alts` 返回 `false` 时，均属于正常保护。依赖词块树的插件应静默降级，不清空状态也不代提交；无预览期间 Space / Enter 仍放行沿原生路径处理。建议在插件 `README.md` 写明「未确定音节或焦点块期间无预览、Space / Enter 仍原生上屏」。
+3. **只读增强**：简拼、纠错、缩写一类的增强只在 `on_filter` 里查词，用 `nova.tree.add_alts` 挂成备选。不要通过 `on_translate` 插入高 `quality` 的候选去抢首选，也不要无故重排 `cands` 的第 2 项以后。
+4. **完整双拼零打扰**（双拼简拼类插件）：没有焦点块（`not info.focused`），且整串 `raw` 已经能切成完整双拼（偶数长度且 `nova.sp_to_zrm(info.raw, info.id) ~= nil`）时，不要弹出跨音节的简拼备选。
+5. `override_empty_tree` 只用于词块树还没建出来时的合理场景。比如只敲了一个声母、还没有词块时，把「了」「的」「吗」这类单字排到最前。
+6. 不要试图通过其他插件类型（例如 `algebra`）注入全局单声母简拼规则：那会改变主解码的切分和排序，破坏辅助码筛字和语言模型纠错。
 
 ### 9. 完整示例：末词表情备选
 
@@ -923,7 +951,7 @@ settings:
 - `select`：`options` 写成 `值:显示名|值:显示名`，`default` 必须是其中一个值。读出来是字符串。
 - 映射里用逗号分隔各项，所以含逗号、冒号或 `#` 的文字要加引号。没有转义：引号里不能再出现同一种引号；选项的值里不能有 `:` 和 `|`，显示名里不能有 `|`。
 - 任何类型的插件都可以写 `settings`（能通过校验，管理器也会显示）。hook 插件能读到全部（`nova.settings` / `nova.get_setting`）；punct 插件只认 `lead`（前导键，见 punct 一节）；其他类型写了没有效果。
-- 同时启用的多个 `on_key` 插件如果都有名为 `hotkey` 的设置且值相同，Nova 会在日志里记一条冲突。
+- 同时启用的多个 `on_key` 插件如果都有名为 `hotkey` 或 `leader` 的设置且值相同（非 `none` / `off`），Nova 会在日志里记一条冲突。
 
 ---
 

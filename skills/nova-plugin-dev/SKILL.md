@@ -183,7 +183,7 @@ Invalid preset values are ignored silently.
   - `id` (`zrm`, `quanpin`, `table` or a shuangpin plugin id) and `is_quanpin`, `is_shuangpin`, `is_table`.
   - `input`: the engine code.
   - `raw`: the letters the user actually typed.
-  - `focused` and `cursor`.
+  - `focused`, `cursor`, `covered_to` (contiguous byte coverage of `nova_tree` from 0, 1.0.6.3+), and `pending` (whether an unresolved trailing syllable is active, 1.0.6.3+).
 - `nova.sp_to_zrm(keys, layout_id)` converts an even-length key string, or returns `nil`.
 - `nova.sp_initial(key, layout_id)` returns a value like `"lV"`.
 - `nova.sp_keys(layout_id)` returns a `{pair = zrm}` copy.
@@ -196,8 +196,8 @@ Invalid preset values are ignored silently.
   - Each alt is a string or `{text, from, to, code}`; `from`/`to` default to the block's own.
   - `code` replaces the **whole input string** when that alt is chosen. It must be lowercase Ziranma code.
   - Duplicates are dropped. `opts.max_alts` defaults to 9 (range 1–9) and counts existing alts.
-  - `opts.open_overview` defaults to true. It applies only if no block is already focused or has the overview open.
-  - **It returns `false` and adds nothing** if the input still contains an uppercase letter after removing the abbreviation placeholder `V` (quanpin, or shuangpin with 双拼简拼混输) (i.e. an aux code), or a backtick, or if any block is `aux` or `typo`.
+  - `opts.open_overview` defaults to true. It applies only if no block is already focused or has the overview open. While focused, `add_alts` still attaches alts to existing blocks, but digit keys only select alts of the focused block.
+  - **It returns `false` and adds nothing** if the input still contains an uppercase letter after removing the abbreviation placeholder `V` (quanpin, or shuangpin with 双拼简拼混输) (i.e. an aux code), or a backtick, or if any block is `aux` or `typo`. Treat `false` (or `info.pending` / `info.covered_to < #info.input`) as expected protection: degrade silently without clearing state or intercepting Space/Enter.
   - An individual alt is dropped if its `to`/`from` is not an integer, is <0 or >#input, or has `from >= to`.
 - `nova.tree.clear(ctx)` requires `override_empty_tree`.
 
@@ -205,6 +205,8 @@ Invalid preset values are ignored silently.
 
 - `nova.commit_text(text)` works only inside `on_key` and `on_idle`; elsewhere it returns `false`.
 - `nova.clear_composition(ctx)` requires `clear_composition`. Calling it without the capability raises an error, which disables the plugin.
+- **Non-hanzi / formatting actions (e.g. emoji, paired-symbol wrappers):** Nova's learning rules require `utf8.len(text) == syllable_count` and `nova_pins` assumes 1 char per syllable. Follow `emoji-suggest`: optionally preview via `add_alts`, then on explicit user command/selection in `on_key`, commit with `clear_composition` + `commit_text` instead of persisting non-hanzi text in tree pins.
+- Duplicate `settings.hotkey` or `settings.leader` (other than `none`/`off`) across enabled `on_key` hooks are logged as conflicts at load time.
 
 **Idle and gating**
 

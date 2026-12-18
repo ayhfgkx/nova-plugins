@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-16T04:53:58Z",
+  "updated_at": "2026-12-18T03:50:11Z",
   "plugins": [
     {
       "id": "abbrev-memory",
@@ -580,6 +580,22 @@
       "sha256": "d6af3a5d646175b76d9b3d0bc00dc7e0a2fd7710921341602b45c237a618c117",
       "size": 2662,
       "readme": "# 紫光双拼\n\n紫光双拼方案。装好后，整句连打、加辅助码选字、按 `Tab` 选中词块改字，都和内置双拼一样。\n\n- 翘舌声母：`zh` = `U`、`ch` = `A`、`sh` = `I`\n- 韵母 `ing` 在分号 `;` 键上，例如「应」= `y;`。`;` 只有跟在声母后面时才算韵母，其他时候按 `;` 还是原来的选词用法。\n- 零声母音节先按 `O`：`ai` = `op`、`ang` = `os`\n\n在插件中心安装（或导入 `ziguang.novaplugin`）后，打开 Nova 设置的「输入方式」页，在双拼方案里选「紫光双拼」，马上生效。这一页也能看到完整的键位图。\n\n键位表来自万象拼音（amzxyz），CC-BY-4.0。\n"
+    },
+    {
+      "id": "font-plangothic",
+      "type": "font",
+      "name": "遍黑体（CJK 扩展字库）",
+      "version": "2.9.5795",
+      "min_nova_version": "1.0.6.3",
+      "author": "Fitzgerald-Porthmouth-Koenigsegg",
+      "license": "OFL-1.1",
+      "description": "开源无衬线 CJK 扩展 A–I 全字库（遍黑体 Plangothic），约 21 MB，解决生僻字显示为方框或问号的问题",
+      "homepage": "https://github.com/Fitzgerald-Porthmouth-Koenigsegg/Plangothic_Project",
+      "package": "",
+      "download_url": "https://github.com/nova-ime/nova-plugins/releases/download/fonts-v1/font-plangothic.novaplugin",
+      "sha256": "cd5e5b08c117505c596d01c39457b1d2c487ca78b561ed9da01ef5f0f4003fbc",
+      "size": 21639650,
+      "readme": "# 遍黑体（Plangothic）\n\n开源无衬线 CJK 扩展区字体（OFL-1.1），与 macOS 苹方、Windows 微软雅黑风格统一。\n\n## 覆盖范围\n\n- 覆盖 Unicode CJK 统一表意文字扩展区 A–I（`U+20000`–`U+323AF`），补齐系统自带字体缺失的生僻字形。\n- 启用后自动安装到用户系统字体目录（macOS `~/Library/Fonts` / Windows 用户字体目录），候选框与微信、浏览器、终端等目标应用均可正常显示，停用或卸载时自动清理。\n\n## 许可\n\nSIL Open Font License 1.1（OFL-1.1）。项目主页：<https://github.com/Fitzgerald-Porthmouth-Koenigsegg/Plangothic_Project>"
     },
     {
       "id": "nova-1-large",

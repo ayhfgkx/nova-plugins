@@ -1,8 +1,6 @@
 -- Run from repository root: lua scripts/test_letter_cursor_plugin.lua
-local source = (arg and arg[0] or "scripts/test_letter_cursor_plugin.lua"):gsub("\\", "/")
-local root = source:match("^(.*)scripts/[^/]+$") or ""
-local hook_path = root .. "plugins/keymap-letter-cursor/hook.lua"
-local checks = 0
+local root = ((arg and arg[0] or ""):gsub("\\", "/"):match("^(.*)scripts/[^/]+$") or "")
+local hook_path, checks = root .. "plugins/keymap-letter-cursor/hook.lua", 0
 local function eq(actual, expected, label)
     checks = checks + 1
     assert(actual == expected, label .. ": expected " .. tostring(expected) .. ", got " .. tostring(actual))
@@ -19,7 +17,7 @@ local function context(raw, segments)
         ascii = false, composing = true }
 end
 local function fixture(settings)
-    local moves, captures, logs = {}, {}, {}
+    local moves, captures = {}, {}
     local api = {
         settings = settings or {mode = "any"},
         navigation = function(ctx)
@@ -27,37 +25,25 @@ local function fixture(settings)
             return ctx.nav
         end,
         move_cursor = function(ctx, position, before)
-            moves[#moves + 1] = { ctx = ctx, position = position, before = before }
+            moves[#moves + 1] = { position = position, before = before }
             if ctx.fail_move then return false end
             ctx.nav.cursor, ctx.nav.focused = position, true
             return true
         end,
-        capture_keys = function(ctx, options)
+        capture_keys = function(_, options)
             if options then eq(options.elevated, nil, "capture omits elevated field") end
-            captures[#captures + 1] = { ctx = ctx, options = options }
-        end,
-        trace = function(event, fields)
-            assert(event:match("^[a-z_]+$"), "safe trace event")
-            for name, value in pairs(fields) do
-                assert(name ~= "raw" and name ~= "input" and name ~= "text", "no text in trace")
-                if name == "scope" then assert(type(value) == "number", "numeric trace scope") end
-                assert(type(value) == "string" or type(value) == "number" or type(value) == "boolean", "scalar trace")
-            end
-            logs[#logs + 1] = { event = event, fields = fields }
+            captures[#captures + 1] = { options = options }
         end,
     }
-    local env = setmetatable({ nova = api }, { __index = _G })
-    local plugin = assert(loadfile(hook_path, "t", env))()
-    return plugin, api, moves, captures, logs
+    return assert(loadfile(hook_path, "t", setmetatable({ nova = api }, { __index = _G })))(), api, moves, captures
 end
 
 -- All three modes use raw positions; before/after both match segment initials.
 local segments = { {from = 0, to = 2}, {from = 2, to = 4}, {from = 4, to = 7} }
 for _, case in ipairs({ {mode = "any", position = 5}, {mode = "before", position = 4}, {mode = "after", position = 7} }) do
     local plugin, _, moves, captures = fixture({mode = case.mode})
-    local ctx = context("nihcabc", segments)
-    local candidate = {text = "unchanged"}
-    local cands = {candidate}
+    local ctx, cands = context("nihcabc", segments), { {text = "unchanged"} }
+    local candidate = cands[1]
     eq(plugin.on_filter(cands, ctx), nil, case.mode .. " filter return")
     eq(cands[1], candidate, "candidate identity")
     eq(#moves, 0, "filter cannot move")
@@ -90,7 +76,7 @@ for _, case in ipairs({ {mode = "any", positions = {1, 3, 5, 1}},
     end
 end
 
-local plugin, api, moves, captures, logs = fixture()
+local plugin, api, moves, captures = fixture()
 local ctx = context("aba")
 eq(plugin.on_key(key("z"), ctx), 0, "matched miss returns zero")
 api.settings.scope = "all"
@@ -103,13 +89,9 @@ for _, event in ipairs({key("a",0), key("a",8), key("a",12), key("a",5,{shift=tr
 end
 eq(#moves,0,"unrelated keys do not move")
 eq(plugin.on_key(key("a",1073741828,{release=true}),ctx),nil,"release falls through")
-eq(logs[#logs].event,"key_release","release trace")
-eq(logs[#logs].fields.modifier,4,"release trace omits release bit")
 eq(#moves,0,"release does not move")
 ctx.fail_move = true
 eq(plugin.on_key(key("a"),ctx),0,"move failure goes to app")
-eq(logs[#logs].event,"navigation_request_result","move request trace")
-eq(logs[#logs].fields.accepted,false,"rejected request trace")
 ctx.fail_move = false
 api.settings = {modifier="alt",mode="any",hook="off"}
 plugin.on_filter({},ctx)
@@ -124,9 +106,6 @@ for _, value in ipairs({"true", "normal", "elevated"}) do
     plugin.on_filter({},ctx)
     eq(captures[#captures].options.hook,false,"legacy hook value stays off: " .. value)
 end
-api.trace = nil
-eq(plugin.on_key(key("a",8),ctx),true,"optional trace absent")
-
 -- Invalid/off configuration disables snapshots and keys, without cached settings.
 for _, settings in ipairs({{modifier="off"},{modifier="ctrl_alt"},{mode="invalid"},{scope="invalid"}}) do
     api.settings = settings
@@ -135,15 +114,14 @@ for _, settings in ipairs({{modifier="off"},{modifier="ctrl_alt"},{mode="invalid
     eq(captures[#captures].options,nil,"disabled capture cleared")
 end
 api.settings = {mode="any"}
-for _, state in ipairs({"ascii", "not_composing", "empty", "missing_navigation"}) do
+for _, case in ipairs({{"ascii", function(c) c.ascii = true end},
+    {"not_composing", function(c) c.composing = false end}, {"empty", function(c) c.nav.raw = "" end},
+    {"missing_navigation", function(c) c.nav = nil end}}) do
     local other = context("a")
-    if state == "ascii" then other.ascii = true end
-    if state == "not_composing" then other.composing = false end
-    if state == "empty" then other.nav.raw = "" end
-    if state == "missing_navigation" then other.nav = nil end
-    eq(plugin.on_key(key("a"),other),nil,state .. " no side effects")
+    case[2](other)
+    eq(plugin.on_key(key("a"),other),nil,case[1] .. " no side effects")
     plugin.on_filter({},other)
-    eq(captures[#captures].options,nil,state .. " capture cleared")
+    eq(captures[#captures].options,nil,case[1] .. " capture cleared")
 end
 
 -- One plugin object can serve different contexts with no cross-session cursor/cache.

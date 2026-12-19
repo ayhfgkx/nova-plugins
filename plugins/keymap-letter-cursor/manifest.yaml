@@ -14,5 +14,5 @@ settings:
   scope: {type: select, label: "处理范围", options: "matched:仅命中字母|all:全部字母", default: "matched"}
   hook: {type: select, label: "按键钩子", options: "off:禁用|on:开启", default: "off"}
 files:
-  README.md: e0758c9d29cb76ec5afbc4920eae4660187953a68d2fa3ac7af0d0d71c0b38e8
-  hook.lua: 88e093f7200d0bde58e8ebd4562c50e01a43fa574153fdcde5e43d5203f35f0d
+  README.md: 871dc0dbeae651392461b5d3fb5bcad579b16c7111c38dedacc2e39d60f06991
+  hook.lua: d93ad6eaed4b688c0f3f19078d3e40cfc77f20210755e5711a0214c6361c035a

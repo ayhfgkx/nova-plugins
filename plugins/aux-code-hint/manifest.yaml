@@ -1,0 +1,16 @@
+id: aux-code-hint
+type: hook
+name: 候选辅助码
+version: 1.0.0
+author: Nova
+license: GPL-3.0
+min_nova: 1.0.6.3
+api_version: 2
+priority: -50
+description: 在编号候选右侧显示该字词的辅助码
+hook_point: [key, filter]
+settings:
+  show: {type: select, label: "显示辅助码", options: "on:开启|off:关闭", default: "on"}
+files:
+  README.md: 42b4f2d4627027c84106c47b0923e71dffa6c3fb2ed7ac5470b4fc573c9aa3bf
+  hook.lua: b32e34bd7388abad31df1063cebfbe5787bb9bd679c64c9a4f9539ab8681ec75

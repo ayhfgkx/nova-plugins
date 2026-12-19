@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-19T06:05:40Z",
+  "updated_at": "2026-12-19T12:11:31Z",
   "plugins": [
     {
       "id": "abbrev-memory",
@@ -33,6 +33,22 @@
       "sha256": "ec2f5e1b978c647ebf95a494673bd382be8e5e798943fce1c2345bb841923abe",
       "size": 2588,
       "readme": "# 智能ABC双拼\n\n经典的智能ABC双拼方案。装好后，整句连打、加辅助码选字、按 `Tab` 选中词块改字，都和内置双拼一样。\n\n- 翘舌声母：`zh` = `A`、`ch` = `E`、`sh` = `V`\n- 零声母音节先按 `O`：`ai` = `ol`、`ang` = `oh`\n- 例子：中国 = `asgo`，双拼 = `vtpc`\n\n在插件中心安装（或导入 `abc.novaplugin`）后，打开 Nova 设置的「输入方式」页，在双拼方案里选「智能ABC双拼」，马上生效。这一页也能看到完整的键位图。\n\n键位表来自万象拼音（amzxyz），CC-BY-4.0。\n"
+    },
+    {
+      "id": "aux-code-hint",
+      "type": "hook",
+      "name": "候选辅助码",
+      "version": "1.0.0",
+      "min_nova_version": "1.0.6.3",
+      "author": "Nova",
+      "license": "GPL-3.0",
+      "description": "在编号候选右侧显示该字词的辅助码",
+      "homepage": "https://github.com/nova-ime/nova-plugins",
+      "package": "dist/aux-code-hint.novaplugin",
+      "download_url": "",
+      "sha256": "b36caad6d00fcf4ad97b45b387dcc8a09dda46d639ff94000c6c425b3b14de6d",
+      "size": 1102,
+      "readme": "# 候选辅助码\n\n在编号候选的文字右侧用浅色小字显示 `[辅助码]`。\n\n- 需要宿主提供 `nova.annotate_candidates`（可信 Lua 直接改候选 comment，不替换候选对象）。\n- 特性缺失时完全无副作用。\n- 设置「显示辅助码」可关闭。\n"
     },
     {
       "id": "aux-hanxin",

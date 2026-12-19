@@ -3,7 +3,7 @@ type: hook
 name: 字母光标键位
 description: 按修饰键加字母定位原始拼音或编码光标，支持片段首字母和循环跳转
 version: 1.0.2
-author: Nova
+author: ayhfgkx
 license: GPL-3.0
 min_nova: 1.0.6
 api_version: 2

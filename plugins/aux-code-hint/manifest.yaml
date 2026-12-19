@@ -2,7 +2,7 @@ id: aux-code-hint
 type: hook
 name: 候选辅助码
 version: 1.0.0
-author: Nova
+author: ayhfgkx
 license: GPL-3.0
 min_nova: 1.0.6.3
 api_version: 2

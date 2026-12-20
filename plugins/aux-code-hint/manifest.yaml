@@ -13,4 +13,4 @@ settings:
   show: {type: select, label: "显示辅助码", options: "on:开启|off:关闭", default: "on"}
 files:
   README.md: 42b4f2d4627027c84106c47b0923e71dffa6c3fb2ed7ac5470b4fc573c9aa3bf
-  hook.lua: 19e2591076e74d9e90287511f5feeff4f2a0bcbdd110d2108e8e8120b0b48b73
+  hook.lua: 1843b3076a9bafbeef3fdc18eb99043e1b7c6cbfc2005cfa00429fafbf194bb6

@@ -4,6 +4,12 @@ Nova 星语输入法（`v1.0.6+`）**官方插件市场索引仓库、官方插�
 
 Nova 客户端（macOS 与 Windows）的内置「插件市场」直接读取本仓库的静态索引 [`registry.json`](registry.json)，按 SHA-256 校验下载并一键安装 `dist/<id>.novaplugin`（或 `external.json` 登记的外部大型语言模型包），全程无需后端服务器，安装后热加载即时生效。
 
+## 社区工具
+
+**[星语皮肤工坊](https://github.com/Violet-Ever86/Nova-skin-studio)** · [Violet-Ever86](https://github.com/Violet-Ever86) 独立开发的 Windows x64 编辑器，可设计候选框、图片装饰和配色。它不是输入法内置功能，也不是在插件中心安装的插件。
+
+工坊 v0.1.0 程序未签名，龙娘示例仅供个人非商业测试，原包不兼容 Windows 1.0.6.3-beta.8。请在[社区讨论](https://github.com/nova-ime/nova-plugins/issues/5)查看适配进展。欢迎用 Issue 或 PR 分享你制作的工具和主题，附上项目链接、适用版本与素材授权范围即可参与讨论。
+
 ---
 
 ## 一、插件一览（含社区投稿）

@@ -64,6 +64,11 @@ for _, case in ipairs({ {mode = "any", position = 5}, {mode = "before", position
     end
 end
 
+local any_last, _, any_last_moves = fixture({mode = "any"})
+local any_last_ctx = context("abc", { {from = 0, to = 3} })
+eq(any_last.on_key(key("c"), any_last_ctx), true, "any mode handles final letter")
+eq(any_last_moves[1].position, 3, "any mode final letter uses after position")
+
 local defaults, _, default_moves = fixture({})
 eq(defaults.on_key(key("a"), context("nihcabc", segments)), true, "default mode handled")
 eq(default_moves[1].position, 4, "default mode is before")
@@ -89,6 +94,10 @@ local tree = table.concat({
 }, "\n")
 local ranked, _, ranked_moves = fixture({mode = "before", priority = "uncertain"})
 local ranked_ctx = context("wowhle", { {from=0,to=2}, {from=2,to=4}, {from=4,to=6} })
+ranked_ctx.nav.segments[1].ratio = 10
+ranked_ctx.nav.segments[2].uncertain = true
+ranked_ctx.nav.segments[2].ratio = 30
+ranked_ctx.nav.segments[3].ratio = 90
 ranked_ctx.tree = tree
 eq(ranked.on_key(key("w"), ranked_ctx), true, "uncertain handled")
 eq(ranked_moves[1].position, 2, "uncertain picks low-confidence block")

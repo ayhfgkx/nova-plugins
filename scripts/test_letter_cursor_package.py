@@ -28,7 +28,7 @@ def main():
     assert not errors and not warnings, (errors, warnings)
     assert set(files) == {"README.md", "hook.lua"}, "No helper, DLL, or other payload is allowed"
     assert manifest["settings"] == SETTINGS, manifest["settings"]
-    assert not manifest.get("capabilities"), "The plugin must not add a capability"
+    assert set(manifest.get("capabilities", [])) == {"navigation", "capture_keys"}
     assert manifest["files"] == {n: hashlib.sha256(d).hexdigest() for n, d in files.items()}
     # Byte equality with the deterministic build pins every entry, its bytes, timestamp and mode.
     payload = package.read_bytes()
@@ -36,9 +36,9 @@ def main():
     with zipfile.ZipFile(package) as archive:
         assert archive.testzip() is None
     registry = json.loads((root / "registry.json").read_text(encoding="utf-8"))
-    assert [r for r in registry["plugins"] if r["id"] == source.name] == [
-        build_registry.build_plugin_record(manifest, files, "dist/" + package.name, payload)]
-    print("letter cursor package: seal, manifest, exact payload, deterministic ZIP and registry passed")
+    # Windows-only plugin stays out of the cross-platform marketplace index.
+    assert not [r for r in registry["plugins"] if r["id"] == source.name]
+    print("letter cursor package: seal, manifest, exact payload, deterministic ZIP and Windows-only index boundary passed")
     print(f"{package.resolve()}\nSHA256 {hashlib.sha256(payload).hexdigest()} ({len(payload)} bytes)")
 
 

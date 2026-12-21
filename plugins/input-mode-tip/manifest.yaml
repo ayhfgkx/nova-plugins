@@ -3,7 +3,7 @@ type: hook
 name: 输入法状态浮窗
 description: Windows 输入框获得焦点时在输入框或光标旁显示中英或大写状态
 version: 0.1.0
-author: Nova Community
+author: ayhfgkx
 license: GPL-3.0
 min_nova: 1.0.6
 api_version: 2

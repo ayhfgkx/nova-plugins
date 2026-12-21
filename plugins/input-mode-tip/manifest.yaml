@@ -1,0 +1,25 @@
+id: input-mode-tip
+type: hook
+name: 输入法状态浮窗
+description: Windows 输入框获得焦点时在输入框或光标旁显示中英或大写状态
+version: 0.1.0
+author: Nova Community
+license: GPL-3.0
+min_nova: 1.0.6
+api_version: 2
+settings:
+  position: {type: select, label: "显示位置", options: "off:关闭|input:输入框|caret:光标", default: "caret"}
+  provider: {type: select, label: "光标获取顺序", options: "auto:自动|win32:Win32 优先|uia:UIA 优先|msaa:MSAA 优先", default: "auto"}
+  display: {type: select, label: "显示内容", options: "mode:中/英|mode_caps:中/英（CapsLock 显示 A）|caps:仅 CapsLock", default: "mode_caps"}
+  duration: {type: slider, label: "显示时长", min: 100, max: 5000, step: 50, unit: "ms", default: 1000}
+  font_size: {type: slider, label: "字体大小", min: 10, max: 48, step: 1, unit: "px", default: 18}
+  font_face: {type: select, label: "字体", options: "Microsoft YaHei UI:微软雅黑 UI|Microsoft YaHei:微软雅黑|Segoe UI:Segoe UI|Consolas:Consolas", default: "Microsoft YaHei UI"}
+  background: {type: select, label: "背景颜色", options: "#1F2937:深灰|#FFFFFF:白色|#2563EB:蓝色|#16A34A:绿色|#DC2626:红色", default: "#1F2937"}
+  text_color: {type: select, label: "文字颜色", options: "#FFFFFF:白色|#111827:黑色|#FEF3C7:浅黄|#DBEAFE:浅蓝", default: "#FFFFFF"}
+  border_color: {type: select, label: "边框颜色", options: "#000000:黑色|#FFFFFF:白色|#60A5FA:亮蓝|#86EFAC:亮绿", default: "#000000"}
+  border_width: {type: slider, label: "边框宽度", min: 0, max: 3, step: 1, unit: "px", default: 0}
+  radius: {type: slider, label: "圆角", min: 0, max: 24, step: 1, unit: "px", default: 8}
+  padding: {type: slider, label: "内边距", min: 2, max: 24, step: 1, unit: "px", default: 8}
+files:
+  README.md: 7029efaf322305f900403390e34432d536f142c584ac05275f04b6cdd16cf00f
+  hook.lua: 502093d71317cf276b9d5375494353ffc51a053add3dae16e9b14e97dca3ea2e

@@ -2,7 +2,7 @@ name: Validate Plugins
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/input-mode-tip-p1-ci]
   pull_request:
 
 jobs:

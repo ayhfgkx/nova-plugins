@@ -1,0 +1,11 @@
+id: focus-back
+type: keymap
+name: 选错词？按 Shift+↑ 重新选
+version: 1.0.1
+author: sinper
+license: MIT
+min_nova: 1.0.6
+description: 选错候选后按 Shift+↑ 或 Option+↑，把这个词的候选列表调回来，再用 ↑/↓ 或数字改成对的
+files:
+  keys.yaml: e4536a8cf3d006fba448a3216178f6d9d1f94bcab9cec05e97b50cac0618c598
+  README.md: 194854cd0adb233d2e4c4d81e8c60f7d4dbb7a2bc74e97669e66d5756a506da0

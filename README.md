@@ -6,7 +6,7 @@ Nova 客户端（macOS 与 Windows）的内置「插件市场」直接读取本�
 
 ---
 
-## 一、官方插件一览（共 33 款）
+## 一、插件一览（含社区投稿）
 
 | 分类 | 插件 ID | 名称 | 说明 |
 |---|---|---|---|
@@ -29,6 +29,7 @@ Nova 客户端（macOS 与 Windows）的内置「插件市场」直接读取本�
 | | `fuzzy-chuan` | 川渝模糊音 | `n` 和 `l`、`f` 和 `h`、平舌翘舌、前后鼻音互通 |
 | **键位** | `keymap-emacs` | Emacs 编辑键位 | `Ctrl+B/F/A/E` 移光标，`Ctrl+H/D/K/T/G` 删改字母，`Alt+F/B` 换词块，`Alt+D`/`Alt+退格` 删词块 |
 | | `keymap-vim` | Vim 光标键位 | `Ctrl+H/L` 在词块之间切换，`Ctrl+J/K` 逐个字母移光标 |
+| | `focus-back` | 选错词重新选 | 用 Shift+↑ 或 F1 回到上一词块，Shift+↓ 前进。感谢 [sinper](https://github.com/sinper-zyj/nova-focus-back) 投稿 |
 | | `pending-punctuation` | 标点暂存 | 标点留在输入框里作为分句边界，整段打完按空格一次上屏（需 Nova 1.0.6+） |
 | **输入增强** | `abbrev-memory` | 英文缩写与选词记忆 | 打常用英文缩写可以选完整写法，选得多的排到前面 |
 | | `sp-jianpin` | 双拼简拼 | 只打声母也能出词（`wm` 出「我们」），简拼出的词放在备选里 |

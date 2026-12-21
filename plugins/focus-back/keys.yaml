@@ -1,0 +1,6 @@
+bindings:
+  shift+up: focus:-1
+  shift+down: focus:1
+  alt+up: focus:-1
+  alt+down: focus:1
+  f1: focus:-1

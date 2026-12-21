@@ -58,7 +58,7 @@ TYPE_MANIFEST_KEYS = {
     "punct": set(),
     "font": {"families"},
 }
-ALLOWED_CAPABILITIES = {"clear_composition", "override_empty_tree", "toggle_mode", "transform_text"}
+ALLOWED_CAPABILITIES = {"clear_composition", "override_empty_tree", "toggle_mode", "transform_text", "navigation", "capture_keys"}
 ALLOWED_HOOK_POINTS = {
     "key", "translate", "filter", "commit", "idle",
     "on_key", "on_translate", "on_filter", "on_commit", "on_idle",
@@ -1507,7 +1507,8 @@ def seal(path):
         raise SystemExit("\n".join(errors))
     kept.append("files:")
     kept += [f"  {name}: {sha256(data)}" for name, data in sorted(files.items())]
-    (path / "manifest.yaml").write_text("\n".join(kept) + "\n", encoding="utf-8")
+    # 显式 LF：Windows 文本模式会写成 CRLF，污染仓库并让 CI 的 diff 检查失败。
+    (path / "manifest.yaml").write_bytes(("\n".join(kept) + "\n").encode("utf-8"))
 
 
 def cmd_pack(args):
